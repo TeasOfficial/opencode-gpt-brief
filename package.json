@@ -1,0 +1,13 @@
+{
+  "name": "opencode-gpt-brief",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Use OpenAI Codex response instructions and verbosity defaults for GPT models in OpenCode.",
+  "repository": "github:TeasOfficial/opencode-gpt-brief",
+  "type": "module",
+  "exports": { ".": "./index.js" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sync:codex": "node scripts/sync-codex.mjs"
+  }
+}
