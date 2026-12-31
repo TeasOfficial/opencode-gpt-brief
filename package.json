@@ -4,6 +4,9 @@
   "private": true,
   "description": "Use OpenAI Codex response instructions and verbosity defaults for GPT models in OpenCode.",
   "repository": "github:TeasOfficial/opencode-gpt-brief",
+  "homepage": "https://github.com/TeasOfficial/opencode-gpt-brief#readme",
+  "bugs": "https://github.com/TeasOfficial/opencode-gpt-brief/issues",
+  "keywords": ["opencode", "opencode-plugin", "codex", "gpt"],
   "type": "module",
   "exports": { ".": "./index.js" },
   "scripts": {

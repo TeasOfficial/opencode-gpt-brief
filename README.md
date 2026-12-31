@@ -1,38 +1,60 @@
-# GPT Brief 2.0.0
+# GPT Brief for OpenCode
 
-在 OpenCode 2.7.0 中使用 OpenAI Codex 的 GPT 回复规范和默认详细度。插件运行时离线读取 [本地快照](codex/catalog.json)。
+[![Tests](https://github.com/TeasOfficial/opencode-gpt-brief/actions/workflows/test.yml/badge.svg)](https://github.com/TeasOfficial/opencode-gpt-brief/actions/workflows/test.yml)
+[![OpenCode](https://img.shields.io/badge/OpenCode-v2-24292f)](https://opencode.ai/docs/build/plugins/)
 
-## 安装
+让 OpenCode 中的 GPT 使用对应型号的 [OpenAI Codex 回复规范](https://github.com/openai/codex/tree/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/models-manager)。切换模型时自动生效，保留你已设置的回复详细度。其他模型保持原样。
 
-登录有仓库访问权限的 GitHub CLI 账号后，运行以下命令将插件安装到当前用户的全局插件目录。
+GPT Brief 由 TeasOfficial 维护，适用于 OpenCode v2，已在 **2.7.0** 验证。安装只需要 Git 和 OpenCode，无需额外 API Key 或 `npm install`。
+
+## Agent 一键安装
+
+把下面整段复制给能执行终端命令的 Agent。
+
+```text
+请为当前用户安装 OpenCode 插件 GPT Brief，直接执行并验证。
+按 https://raw.githubusercontent.com/TeasOfficial/opencode-gpt-brief/main/INSTALL.md 操作。
+只使用 TeasOfficial/opencode-gpt-brief，保留已有配置和本地改动，遇到路径冲突就停止。
+最后告诉我安装路径、提交短号和 OpenCode 返回的插件状态。
+```
+
+[查看安装步骤](INSTALL.md) · [手动安装](#手动安装) · [更新与卸载](INSTALL.md#更新与卸载)
+
+## 手动安装
+
+首次安装可在 PowerShell、Bash 或 Zsh 中运行以下命令。`opencode debug paths config` 会返回当前用户实际使用的配置目录。
 
 ```sh
-gh repo clone TeasOfficial/opencode-gpt-brief "$HOME/.config/opencode/plugins/gpt-brief"
+git clone https://github.com/TeasOfficial/opencode-gpt-brief.git "$(opencode debug paths config)/plugins/gpt-brief"
 opencode plugin list
 ```
 
-列表中出现 `gpt-brief` 即表示 OpenCode 已发现插件。使用自定义配置目录时，请将目标路径改为该目录下的 `plugins/gpt-brief`。已有 Git 安装可以在插件目录运行 `git pull --ff-only` 更新。
+看到 `gpt-brief` 后，可用 `opencode api GET /api/plugin` 确认该条目的 `state.status` 为 `active`。如果列表还没刷新，运行 `opencode reload` 再检查。无需编辑 `opencode.json` 或重复注册插件。
 
-## 与上一版的区别
+## 安装后有什么变化
 
-移除了自写的中文提示、固定篇幅和强制生成 Markdown 报告的要求。要交付文档时，可以直接在任务里指定文件和路径。插件不会删除历史报告，也不会限制 token 数量或调整推理强度。
+| 选中的模型 | 回复规范 | 默认详细度 |
+| --- | --- | --- |
+| `gpt-6.3-astra`、`gpt-5.5` 等 13 个型号 | 该型号的 Codex 原文 | `low` |
+| `gpt-daybreak-red-latest` | 该型号的 Codex 原文 | `high` |
+| 快照外的 GPT，例如 `gpt-4o` | Codex 通用回复规范 | 沿用现有设置 |
+| 其他模型 | 不改动 | 不改动 |
 
-## 如何应用 Codex 规范
+插件根据上游模型 ID 匹配[本地快照](codex/catalog.json)。它只补充缺少的写作、进度更新和最终回复等章节，保留 OpenCode 的工具、权限和原有指令。运行时不访问 GitHub，也不向额外服务发送对话。
 
-上游版本固定在 [openai/codex 的 cfbdbdcc](https://github.com/openai/codex/tree/cfbdbdcc4a6308425c91e70d30fca332f1bdd530)。
+**详细度影响表达方式。** 插件不截断输出，不修改推理强度，也不强制生成 Markdown 报告。需要独立文档时，可以在任务中指定文件名。模型实际回复还会受宿主指令和服务商支持程度影响。
 
-1. [入口](index.js) 在 OpenCode V2 的 `context` 钩子中读取本次请求的模型。[匹配逻辑](policy.js) 使用提供商和模型 ID 查询上游 `modelID`，按 Codex [模型管理器](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/models-manager/src/manager.rs) 的最长前缀规则选择型号，支持一层合法的提供商命名空间。显示名称和用户消息不参与匹配。
-2. 对 [官方模型清单](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/models-manager/models.json) 中的 14 个 GPT 型号，按原顺序追加该型号的写作、技术沟通、进度、最终回复和格式等相关章节。已存在的相同段落跳过。未收录的 GPT 采用 [通用提示](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/models-manager/prompt.md) 中的进度和最终回复章节，不添加默认详细度。其他模型不受影响。
-3. 参照 [Codex 请求逻辑](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/core/src/client.rs)，在支持的适配器上优先保留请求、模型、变体或代理已有的详细度。没有显式设置时使用上游默认值。`gpt-6.3-astra` 等 13 个型号为 `low`，`gpt-daybreak-red-latest` 为 `high`。
+<details>
+<summary>模型别名和接口兼容性</summary>
 
-## 适配范围
+插件在每次 `context` 请求中，使用提供商和模型 ID 查找上游 `modelID`，再按 Codex 的最长前缀规则匹配。支持一层命名空间，例如 `openai/gpt-5.5`。只有显示名称包含 GPT 的别名可能无法识别。
 
-仅移植回复相关章节和详细度。OpenCode 继续管理系统指令、工具、权限、上下文和代理。宿主本身的规则仍会影响输出，无法保证与 Codex 客户端逐字一致。原文中的频道、文件链接和进度更新方式取决于宿主支持。官方清单以本地固定版本为准，不自动同步账户的远程模型目录。
+`openai`、`openai/responses`、`openai/chat` 和 `openai-compatible/responses` 适配器可接收 `textVerbosity`。已有请求、模型、变体或代理设置优先。其他适配器只接收回复规范。第三方网关可能忽略或拒绝详细度参数。
 
-插件使用 OpenCode 的 `textVerbosity` 选项，适用于 `openai`、`openai/responses`、`openai/chat` 和 `openai-compatible/responses` 适配器。其他适配器只接收回复规范。第三方网关可能忽略或拒绝该选项。
+</details>
 
-## 维护与验证
+## 开发与来源
 
-- 在本目录用 Node.js 24 执行 `npm test` 运行 [9 组离线测试](test/policy.test.js)。使用 `opencode plugin list` 查看插件。停用时将整个插件目录移出 `plugins/`。
-- 本机已逐段对照上游 14 个型号和通用提示，并用独立 OpenCode CLI 向本地模拟 Responses 接口发出 5 次请求，核对默认低详细度、高详细度别名、显式覆盖、通用 GPT 和非 GPT。测试仅覆盖请求内容，不评估真实模型的生成结果。
-- `npm run sync:codex` 使用 [提取脚本](scripts/sync-codex.mjs) 从 GitHub 获取固定版本，校验 Git 对象后重建本地快照。升级时须同时核对提交、文件对象 ID、章节名称和上游逻辑。来源和许可见 [NOTICE](codex/NOTICE) 与 [Apache 2.0](codex/LICENSE)。
+[贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/TeasOfficial/opencode-gpt-brief/issues/new) · [更新记录](CHANGELOG.md)
+
+这是独立社区插件。Codex 片段取自 [openai/codex@cfbdbdcc](https://github.com/openai/codex/tree/cfbdbdcc4a6308425c91e70d30fca332f1bdd530)，按 [Apache License 2.0](codex/LICENSE) 提供，归属见 [NOTICE](codex/NOTICE)。
