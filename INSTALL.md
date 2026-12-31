@@ -31,7 +31,9 @@ opencode plugin list
 opencode api GET /api/plugin
 ```
 
-确认列表中只有一项 `gpt-brief`，并检查 API 响应的 `data` 数组。目标条目须满足 `id` 为 `gpt-brief`、`source.path` 对应安装目录、`state.status` 为 `active`。比较路径时使用当前系统的路径规则。若尚未发现插件，运行一次 `opencode reload` 后复查。
+确认列表中只有一项 `gpt-brief`，并检查 API 响应的 `data` 数组。目标条目须满足 `id` 为 `gpt-brief`、`source.path` 对应安装目录、`state.status` 为 `active`。比较路径时使用当前系统的路径规则。
+
+OpenCode 首次启动时会异步加载插件，列表可能短暂为空。若命令成功但尚未发现插件，每隔 1 秒复查一次，最多等待 10 秒。仍为空时运行一次 `opencode reload`，再按上述方式复查。若出现 `failed`、路径冲突或服务错误，停止并说明原因。不要为此结束已有服务、改端口或反复克隆。
 
 只报告本插件的安装或复用结果、路径、提交短号与状态。验证失败时说明具体阻碍，不要把克隆成功当作加载成功。无需调用模型或展示其他插件信息。
 

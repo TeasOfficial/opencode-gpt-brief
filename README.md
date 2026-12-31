@@ -29,7 +29,7 @@ git clone https://github.com/TeasOfficial/opencode-gpt-brief.git "$(opencode deb
 opencode plugin list
 ```
 
-看到 `gpt-brief` 后，可用 `opencode api GET /api/plugin` 确认该条目的 `state.status` 为 `active`。如果列表还没刷新，运行 `opencode reload` 再检查。无需编辑 `opencode.json` 或重复注册插件。
+首次启动时列表可能暂时为空。等待几秒再运行 `opencode plugin list`，用 `opencode api GET /api/plugin` 确认 `gpt-brief` 的 `state.status` 为 `active`。如果仍未显示，按[验证步骤](INSTALL.md#验证)重载。无需编辑 `opencode.json` 或重复注册插件。
 
 ## 安装后有什么变化
 
